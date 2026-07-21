@@ -7,14 +7,20 @@ import { CatalogView } from "./views/CatalogView";
 type Route =
   | { name: "home" }
   | { name: "builder" }
-  | { name: "catalog"; id: string };
+  | { name: "catalog"; id: string; isCreated?: boolean };
 
 function parseHash(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
   if (!hash) return { name: "home" };
-  const parts = hash.split("/");
+
+  const [pathStr, queryStr] = hash.split("?");
+  const parts = pathStr.split("/");
+  const isCreated = queryStr?.includes("created=true");
+
   if (parts[0] === "buat") return { name: "builder" };
-  if (parts[0] === "katalog" && parts[1]) return { name: "catalog", id: parts[1] };
+  if (parts[0] === "katalog" && parts[1]) {
+    return { name: "catalog", id: parts[1], isCreated };
+  }
   return { name: "home" };
 }
 
@@ -22,14 +28,10 @@ function App() {
   const [route, setRoute] = useState<Route>(parseHash());
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(false);
-  // true hanya saat pemilik baru saja selesai generate katalog
-  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     const onHash = () => {
       setRoute(parseHash());
-      // Reset isOwner saat navigasi manual (misal: tombol back / scan QR langsung)
-      setIsOwner(false);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -70,9 +72,8 @@ function App() {
     return (
       <Builder
         onPublished={(id) => {
-          // Tandai sebagai pemilik sebelum navigasi
-          setIsOwner(true);
-          go(`/katalog/${id}`);
+          // Buka katalog dengan flag created=true agar panel QR Code muncul
+          go(`/katalog/${id}?created=true`);
         }}
         onHome={() => go("/")}
       />
@@ -83,7 +84,7 @@ function App() {
     return (
       <CatalogView
         catalog={catalog}
-        isOwner={isOwner}
+        isOwner={!!route.isCreated}
         onHome={() => go("/")}
         onBuild={() => go("/buat")}
       />

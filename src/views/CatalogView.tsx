@@ -26,10 +26,14 @@ export function CatalogView({ catalog, isOwner, onHome, onBuild }: Props) {
   const BizIcon = bizType.icon;
   const qrRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+  const [showQR, setShowQR] = useState(isOwner);
 
+  // URL murni untuk QR Code (tanpa query ?created=true agar saat pelanggan scan langsung ke tampilan pelanggan)
   const url = useMemo(() => {
     const base = `${window.location.origin}${window.location.pathname}`;
-    return `${base}#/katalog/${catalog.id}`;
+    // Pastikan hash bersih tanpa query param
+    const cleanHash = window.location.hash.split("?")[0];
+    return `${base}${cleanHash}`;
   }, [catalog.id]);
 
   const grouped = useMemo(() => {
@@ -78,13 +82,33 @@ export function CatalogView({ catalog, isOwner, onHome, onBuild }: Props) {
   };
 
   // ─────────────────────────────────────────────────
-  // TAMPILAN PELANGGAN — saat scan QR / akses link langsung
+  // TAMPILAN PELANGGAN (dengan opsi toggle QR untuk Pemilik)
   // ─────────────────────────────────────────────────
-  if (!isOwner) {
+  if (!showQR) {
     return (
       <div className={`min-h-screen bg-gradient-to-b ${theme.gradient}`}>
+        {/* Top bar untuk navigasi / buka QR */}
+        <header className="sticky top-0 z-30 backdrop-blur-md bg-white/70 border-b border-white/60">
+          <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
+            <button
+              onClick={onHome}
+              className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Beranda
+            </button>
+            <button
+              onClick={() => setShowQR(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              <QrCode className="h-3.5 w-3.5" />
+              Tampilkan QR Code
+            </button>
+          </div>
+        </header>
+
         {/* Catalog display */}
-        <div className="max-w-2xl mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto px-4 py-6">
           {/* Header toko */}
           <div className={`rounded-3xl ${theme.accentBg} text-white px-6 py-10 text-center shadow-xl mb-6`}>
             <div className="mx-auto h-16 w-16 rounded-2xl bg-white/20 backdrop-blur grid place-items-center shadow-lg">
@@ -153,13 +177,21 @@ export function CatalogView({ catalog, isOwner, onHome, onBuild }: Props) {
       {/* Top bar */}
       <header className="sticky top-0 z-30 backdrop-blur-md bg-white/70 border-b border-white/60">
         <div className="max-w-5xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
-          <button
-            onClick={onHome}
-            className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Beranda
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onHome}
+              className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Beranda
+            </button>
+            <button
+              onClick={() => setShowQR(false)}
+              className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors border-l border-slate-200 pl-3"
+            >
+              Sembunyikan QR
+            </button>
+          </div>
           <button
             onClick={onBuild}
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 transition-colors"
