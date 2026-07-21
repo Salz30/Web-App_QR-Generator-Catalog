@@ -15,11 +15,12 @@ import { getBusinessType } from "../lib/businessTypes";
 
 type Props = {
   catalog: Catalog;
+  isOwner: boolean;  // true = baru saja publish (tampilkan QR Manager), false = akses via scan/link (tampilkan katalog bersih)
   onHome: () => void;
   onBuild: () => void;
 };
 
-export function CatalogView({ catalog, onHome, onBuild }: Props) {
+export function CatalogView({ catalog, isOwner, onHome, onBuild }: Props) {
   const theme = getTheme(catalog.theme);
   const bizType = getBusinessType(catalog.business_type);
   const BizIcon = bizType.icon;
@@ -76,6 +77,77 @@ export function CatalogView({ catalog, onHome, onBuild }: Props) {
     }
   };
 
+  // ─────────────────────────────────────────────────
+  // TAMPILAN PELANGGAN — saat scan QR / akses link langsung
+  // ─────────────────────────────────────────────────
+  if (!isOwner) {
+    return (
+      <div className={`min-h-screen bg-gradient-to-b ${theme.gradient}`}>
+        {/* Catalog display */}
+        <div className="max-w-2xl mx-auto px-4 py-8">
+          {/* Header toko */}
+          <div className={`rounded-3xl ${theme.accentBg} text-white px-6 py-10 text-center shadow-xl mb-6`}>
+            <div className="mx-auto h-16 w-16 rounded-2xl bg-white/20 backdrop-blur grid place-items-center shadow-lg">
+              <BizIcon className="h-8 w-8" />
+            </div>
+            <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight">
+              {catalog.business_name}
+            </h1>
+            <p className="mt-1 text-sm text-white/80">{bizType.label}</p>
+          </div>
+
+          {/* Items */}
+          <div className="rounded-3xl bg-white shadow-lg border border-white overflow-hidden">
+            <div className="px-5 sm:px-8 py-7">
+              {grouped.length === 0 ? (
+                <p className="text-center text-sm text-slate-400 py-10">
+                  Belum ada item di katalog ini.
+                </p>
+              ) : (
+                <div className="space-y-8">
+                  {grouped.map(([cat, list]) => (
+                    <div key={cat}>
+                      <h2
+                        className={`text-sm font-bold uppercase tracking-wide ${theme.accentText} pb-2 border-b ${theme.accentBorder}`}
+                      >
+                        {cat}
+                      </h2>
+                      <div className="mt-4 grid sm:grid-cols-2 gap-4">
+                        {list.map((it, idx) => (
+                          <CatalogItemCard key={idx} item={it} theme={theme} />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Footer — ajak buat katalog */}
+          <div className="mt-8 rounded-2xl bg-white/70 border border-white backdrop-blur px-5 py-5 text-center shadow-sm">
+            <p className="text-sm text-slate-600 font-medium">
+              Ingin punya katalog digital seperti ini?
+            </p>
+            <button
+              onClick={onBuild}
+              className={`mt-3 inline-flex items-center gap-2 rounded-xl ${theme.button} px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5`}
+            >
+              <QrCode className="h-4 w-4" />
+              Buat Katalogmu — Gratis!
+            </button>
+            <p className="mt-3 text-xs text-slate-400">
+              Dibuat dengan QR Catalog Maker
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─────────────────────────────────────────────────
+  // TAMPILAN PEMILIK — setelah selesai generate katalog
+  // ─────────────────────────────────────────────────
   return (
     <div className={`min-h-screen bg-gradient-to-b ${theme.gradient}`}>
       {/* Top bar */}
@@ -93,15 +165,27 @@ export function CatalogView({ catalog, onHome, onBuild }: Props) {
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 transition-colors"
           >
             <QrCode className="h-3.5 w-3.5" />
-            Buat Katalog
+            Buat Katalog Baru
           </button>
         </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8">
-        {/* QR card */}
+        {/* QR Manager card */}
         <section className="rounded-3xl bg-white shadow-xl shadow-slate-900/5 border border-white p-6 sm:p-8 mb-8">
-          <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-center">
+          <div className="flex items-center gap-2 mb-6">
+            <div className={`h-8 w-8 rounded-lg ${theme.accentBg} text-white grid place-items-center`}>
+              <QrCode className="h-4 w-4" />
+            </div>
+            <h2 className="font-bold text-slate-900">QR Manager</h2>
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-1 text-[11px] font-semibold">
+              <Check className="h-3 w-3" strokeWidth={3} />
+              Katalog berhasil dibuat
+            </span>
+          </div>
+
+          <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start">
+            {/* QR Code */}
             <div className="flex justify-center">
               <div
                 ref={qrRef}
@@ -117,18 +201,19 @@ export function CatalogView({ catalog, onHome, onBuild }: Props) {
                 />
               </div>
             </div>
-            <div className="text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-1 text-[11px] font-semibold mb-2">
-                <Check className="h-3 w-3" strokeWidth={3} />
-                Katalog berhasil dibuat
+
+            {/* Info & Actions */}
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">{catalog.business_name}</h1>
+              <p className="mt-1 text-sm text-slate-500">{bizType.label}</p>
+
+              {/* Link URL */}
+              <div className="mt-4 flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+                <span className="text-xs text-slate-500 truncate flex-1 font-mono">{url}</span>
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                {catalog.business_name}
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                Scan QR code di samping atau bagikan link untuk melihat katalog.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start">
+
+              {/* Action buttons */}
+              <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   onClick={downloadQR}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
@@ -143,7 +228,7 @@ export function CatalogView({ catalog, onHome, onBuild }: Props) {
                   {copied ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      Tersalin
+                      Tersalin!
                     </>
                   ) : (
                     <>
@@ -160,11 +245,24 @@ export function CatalogView({ catalog, onHome, onBuild }: Props) {
                   Bagikan
                 </button>
               </div>
+
+              <p className="mt-4 text-xs text-slate-400">
+                💡 Tempel QR code di meja, etalase, atau brosur usahamu.
+                Pelanggan tinggal scan untuk melihat katalog.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Catalog display */}
+        {/* Preview katalog (seperti yang dilihat pelanggan) */}
+        <div className="mb-3 flex items-center gap-2">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs text-slate-400 font-medium px-2">
+            Preview — seperti yang dilihat pelanggan
+          </span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
         <section className="rounded-3xl bg-white shadow-lg shadow-slate-900/5 border border-white overflow-hidden">
           {/* Header */}
           <div className={`${theme.accentBg} text-white px-6 sm:px-10 py-10 text-center`}>
@@ -211,6 +309,7 @@ export function CatalogView({ catalog, onHome, onBuild }: Props) {
     </div>
   );
 }
+
 
 function CatalogItemCard({
   item,

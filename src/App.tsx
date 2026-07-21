@@ -22,9 +22,15 @@ function App() {
   const [route, setRoute] = useState<Route>(parseHash());
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(false);
+  // true hanya saat pemilik baru saja selesai generate katalog
+  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
-    const onHash = () => setRoute(parseHash());
+    const onHash = () => {
+      setRoute(parseHash());
+      // Reset isOwner saat navigasi manual (misal: tombol back / scan QR langsung)
+      setIsOwner(false);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -63,7 +69,11 @@ function App() {
   if (route.name === "builder")
     return (
       <Builder
-        onPublished={(id) => go(`/katalog/${id}`)}
+        onPublished={(id) => {
+          // Tandai sebagai pemilik sebelum navigasi
+          setIsOwner(true);
+          go(`/katalog/${id}`);
+        }}
         onHome={() => go("/")}
       />
     );
@@ -73,6 +83,7 @@ function App() {
     return (
       <CatalogView
         catalog={catalog}
+        isOwner={isOwner}
         onHome={() => go("/")}
         onBuild={() => go("/buat")}
       />
