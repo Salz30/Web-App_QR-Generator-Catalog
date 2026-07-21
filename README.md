@@ -2,7 +2,7 @@
 
 Aplikasi web untuk pelaku **UMKM Indonesia** yang memungkinkan pembuatan katalog digital lengkap dengan **QR Code** siap cetak — tanpa perlu daftar akun, tanpa install apapun.
 
-🔗 **Live Demo:** [Lihat di Vercel](#) *(ganti dengan URL Vercel Anda)*
+🔗 **Live Demo:** *https://web-app-qr-generator-catalog.vercel.app/*
 
 ---
 
