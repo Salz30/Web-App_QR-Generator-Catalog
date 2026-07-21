@@ -75,20 +75,6 @@ Web-App_QR-Generator-Catalog/
 
 ---
 
-## 🗄️ Skema Database
-
-### Tabel `catalogs`
-
-| Kolom | Tipe | Keterangan |
-|---|---|---|
-| `id` | `uuid` | Primary key, digunakan sebagai URL slug katalog |
-| `business_name` | `text` | Nama usaha/toko |
-| `business_type` | `text` | Jenis usaha (F&B, Bunga, dll) |
-| `theme` | `text` | Tema warna katalog (default: emerald) |
-| `items` | `jsonb` | Array item katalog `[{ name, price, category, description, photo }]` |
-| `created_at` | `timestamptz` | Waktu pembuatan |
-
----
 ## 📄 Lisensi
 
 MIT License — bebas digunakan dan dimodifikasi.
