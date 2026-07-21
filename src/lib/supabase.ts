@@ -1,9 +1,23 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string) ?? "";
+const rawKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) ?? "";
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Bersihkan URL: hapus trailing slash dan path seperti /rest/v1/
+const supabaseUrl = rawUrl.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
+const supabaseAnonKey = rawKey.trim();
+
+// Flag untuk cek konfigurasi — tidak throw di level modul agar React tetap bisa mount
+export const supabaseConfigured =
+  Boolean(supabaseUrl) &&
+  Boolean(supabaseAnonKey) &&
+  supabaseUrl.startsWith("https://") &&
+  !supabaseUrl.includes("your-project-id") &&
+  !supabaseAnonKey.includes("your-anon-key");
+
+export const supabase = supabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : (null as unknown as ReturnType<typeof createClient>);
 
 export type CatalogItem = {
   name: string;
