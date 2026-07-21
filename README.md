@@ -94,5 +94,3 @@ Web-App_QR-Generator-Catalog/
 MIT License — bebas digunakan dan dimodifikasi.
 
 ---
-
-<p align="center">Dibuat dengan ❤️ untuk pelaku UMKM Indonesia</p>
