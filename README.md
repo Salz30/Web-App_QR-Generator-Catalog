@@ -1,82 +1,131 @@
-# 📦 QR Catalog Maker
+# QR Catalog Maker
 
-Aplikasi web untuk pelaku **UMKM Indonesia** yang memungkinkan pembuatan katalog digital lengkap dengan **QR Code** siap cetak — tanpa perlu daftar akun, tanpa install apapun.
+Web app yang membantu pelaku UMKM (F&B, retail, jasa) membuat, mengelola, dan mengembangkan katalog digital produk/menu mereka — lengkap dengan QR code branded, sistem keranjang pesanan via WhatsApp, dan analytics kunjungan.
 
-🔗 **Live Demo:** *https://web-app-qr-generator-catalog.vercel.app/*
 
 ---
 
 ## ✨ Fitur Utama
 
-- 🏪 **Buat Katalog Digital** — Isi nama usaha, jenis usaha, dan daftar produk/menu
-- 🎨 **6 Pilihan Tema Warna** — Emerald, Rose, Amber, Sky, Violet, Slate
-- 📸 **Upload Foto Produk** — Mendukung JPG/PNG hingga 1.5MB per item
-- 📱 **Preview Mode HP & Tablet** — Lihat tampilan sebelum publish
-- 🔗 **QR Code Otomatis** — Generate QR Code resolusi tinggi, siap cetak & tempel
-- ⬇️ **Download & Bagikan** — Download QR Code PNG atau copy link katalog
-- 🌐 **Tanpa Login** — Siapapun bisa membuat dan melihat katalog
+### Core
+- Buat katalog digital dari form sederhana (nama usaha, jenis usaha, daftar item)
+- Generate QR code otomatis yang mengarah ke halaman katalog publik
+- Download QR code (PNG) & copy link katalog
+
+### Akun & Manajemen
+- Autentikasi (login/register) untuk pemilik usaha
+- Dashboard multi-katalog — satu akun bisa kelola beberapa katalog/cabang
+- Duplikasi katalog untuk usaha dengan menu/cabang mirip
+- Edit item kapan saja tanpa perlu generate ulang
+
+### Branding & Tampilan
+- Pilihan tema warna katalog sesuai branding usaha
+- Preview mode tampilan HP
+- Icon otomatis sesuai jenis usaha
+- QR code dengan logo usaha di tengah (tetap scannable)
+- Tampilan katalog dengan sticky category navigation, skeleton loading, dan efek hover halus
+
+### Manajemen Item
+- Toggle status ketersediaan item (Tersedia / Habis)
+- Badge produk (Best Seller, Baru, Promo)
+
+### Interaksi Pelanggan
+- Keranjang pesanan — pelanggan pilih beberapa item sebelum kirim satu pesan WhatsApp sekaligus
+- Tombol "Pesan via WhatsApp" per item dengan pesan otomatis terformat
+
+### Lainnya
+- Multi-bahasa (Indonesia/English) pada tampilan publik
+- Export katalog ke PDF untuk kebutuhan cetak
+- Analytics sederhana: jumlah kunjungan per katalog
 
 ---
 
-## 🏗️ Jenis Usaha yang Didukung
+## 🧱 Tech Stack
 
-| Jenis | Kategori |
+| Layer | Teknologi |
 |---|---|
-| 🍴 F&B | Makanan & Minuman (warung, cafe, kedai) |
-| 🌸 Bunga | Toko bunga, buket, rangkaian |
-| 🧸 Mainan | Toko mainan & hobi |
-| 👕 Pakaian | Toko busana & aksesoris |
-| ✨ Jasa | Laundry, salon, servis, dll |
-| 🏪 Lainnya | Jenis usaha lainnya |
+| Frontend | React + Vite |
+| Styling | Tailwind CSS |
+| Database & Auth | Supabase (PostgreSQL + Auth) |
+| Storage | Supabase Storage (foto item & logo usaha) |
+| QR Code | `qr-code-styling` (mendukung logo & custom warna) |
+| Export PDF | `html2pdf.js` |
+| Chart Analytics | `recharts` |
+| Hosting | Vercel / Cloudflare |
 
 ---
 
-## 🛠️ Tech Stack
-
-| Teknologi | Versi | Kegunaan |
-|---|---|---|
-| [React](https://react.dev) | ^18.3.1 | UI Framework |
-| [TypeScript](https://typescriptlang.org) | ^5.5.3 | Type Safety |
-| [Vite](https://vitejs.dev) | ^5.4.2 | Build Tool & Dev Server |
-| [Tailwind CSS](https://tailwindcss.com) | ^3.4.1 | Styling |
-| [Supabase](https://supabase.com) | ^2.57.4 | Database & Backend |
-| [qrcode.react](https://www.npmjs.com/package/qrcode.react) | ^4.2.0 | Generate QR Code |
-| [lucide-react](https://lucide.dev) | ^0.344.0 | Icon Library |
-
----
-
-## 📁 Struktur Proyek
+## 📁 Struktur Folder (Ringkas)
 
 ```
-Web-App_QR-Generator-Catalog/
-├── public/
-├── src/
-│   ├── components/
-│   │   └── ErrorBoundary.tsx     # Penangkap error global
-│   ├── lib/
-│   │   ├── supabase.ts           # Supabase client & types
-│   │   ├── themes.ts             # Definisi tema warna
-│   │   └── businessTypes.ts     # Jenis usaha & icon
-│   ├── views/
-│   │   ├── Home.tsx              # Halaman landing
-│   │   ├── Builder.tsx           # Form pembuatan katalog
-│   │   └── CatalogView.tsx       # Tampilan katalog & QR code
-│   ├── App.tsx                   # Root component & routing
-│   ├── main.tsx                  # Entry point React
-│   └── index.css                 # Tailwind base styles
-├── supabase/
-│   └── migrations/               # SQL schema database
-├── .env.example                  # Template environment variables
-├── vercel.json                   # Konfigurasi deploy Vercel
-├── vite.config.ts
-├── tailwind.config.js
-└── tsconfig.json
+src/
+├── components/
+│   ├── catalog/          # Komponen tampilan katalog publik (card item, badge, dll.)
+│   ├── cart/              # Komponen keranjang (drawer, floating button)
+│   ├── dashboard/         # Komponen dashboard pemilik usaha
+│   └── shared/            # Komponen umum (button, input, dll.)
+├── pages/
+│   ├── Home.jsx
+│   ├── Login.jsx / Register.jsx
+│   ├── Dashboard.jsx
+│   ├── CatalogEditor.jsx  # Form buat/edit katalog & item
+│   └── CatalogPublic.jsx  # Halaman publik /catalog/:slug
+├── lib/
+│   └── supabaseClient.js
+├── i18n/                  # Terjemahan label UI (ID/EN)
+└── App.jsx
 ```
 
 ---
 
-## 📄 Lisensi
+## 🗄️ Skema Database (Supabase)
 
-MIT License — bebas digunakan dan dimodifikasi.
+```
+catalogs (id, owner_id, business_name, business_type, theme_color, language,
+          whatsapp_number, logo_url, slug, created_at, updated_at)
+
+items (id, catalog_id, name, price, category, description, photo_url,
+       status ['available' | 'sold_out'], badge ['none' | 'best_seller' | 'new' | 'promo'],
+       created_at, updated_at)
+
+catalog_views (id, catalog_id, viewed_at)
+```
+
+RLS Policy singkat:
+- `catalogs` & `items`: hanya owner yang bisa insert/update/delete; publik hanya bisa `SELECT`.
+- `catalog_views`: publik (anon) bisa `INSERT`; hanya owner katalog terkait yang bisa `SELECT`.
 
 ---
+
+## 🗺️ Roadmap Pengembangan
+
+| Modul | Status |
+|---|---|
+| Core Katalog Builder | ✅ Selesai |
+| Autentikasi & Multi-Katalog | ✅ Selesai |
+| Branding & Presentasi | ✅ Selesai |
+| Manajemen Item Lanjutan (stok & badge) | ✅ Selesai |
+| Duplikasi Katalog | ✅ Selesai |
+| Tombol Pesan via WhatsApp | ✅ Selesai |
+| Multi-Bahasa & Export PDF | ✅ Selesai |
+| Analytics Kunjungan | ✅ Selesai |
+| Keranjang Pesanan (Cart) | 🔄 Dalam pengembangan |
+| QR Code dengan Logo | 🔄 Dalam pengembangan |
+| Perbaikan Tampilan Katalog | 🔄 Dalam pengembangan |
+
+> Sesuaikan status di atas dengan progress terbaru kamu.
+
+---
+
+## 📌 Catatan Pengembangan
+
+Proyek ini dibangun dengan pendekatan *vibe coding* — dikembangkan bertahap per modul menggunakan bantuan AI (Bolt.new / Antigravity) berdasarkan dokumen PRD. Detail prompt yang digunakan untuk tiap modul tersedia di:
+- `Prompt_Build_Side_Hustle_Matcher_Platform.md` _(jika relevan)_
+- `Prompt_Antigravity_QR_Catalog_Update.md`
+- `Prompt_Antigravity_Cart_QR_Tampilan.md`
+
+---
+
+## 👤 Author
+
+Salman Azhar Latisio — Program Magang Vibe Coding
