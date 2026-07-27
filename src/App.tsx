@@ -3,10 +3,17 @@ import { supabase, type Catalog } from "./lib/supabase";
 import { Home } from "./views/Home";
 import { Builder } from "./views/Builder";
 import { CatalogView } from "./views/CatalogView";
+import { Login } from "./views/Login";
+import { Register } from "./views/Register";
+import { Dashboard } from "./views/Dashboard";
+import type { User } from "@supabase/supabase-js";
 
 type Route =
   | { name: "home" }
-  | { name: "builder" }
+  | { name: "login" }
+  | { name: "register" }
+  | { name: "dashboard" }
+  | { name: "builder"; editId?: string }
   | { name: "catalog"; id: string; isCreated?: boolean };
 
 function parseHash(): Route {
@@ -15,9 +22,15 @@ function parseHash(): Route {
 
   const [pathStr, queryStr] = hash.split("?");
   const parts = pathStr.split("/");
-  const isCreated = queryStr?.includes("created=true");
+  
+  const params = new URLSearchParams(queryStr || "");
+  const isCreated = params.get("created") === "true";
+  const editId = params.get("edit") || undefined;
 
-  if (parts[0] === "buat") return { name: "builder" };
+  if (parts[0] === "buat") return { name: "builder", editId };
+  if (parts[0] === "login") return { name: "login" };
+  if (parts[0] === "register") return { name: "register" };
+  if (parts[0] === "dashboard") return { name: "dashboard" };
   if (parts[0] === "katalog" && parts[1]) {
     return { name: "catalog", id: parts[1], isCreated };
   }
@@ -28,7 +41,34 @@ function App() {
   const [route, setRoute] = useState<Route>(parseHash());
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
+  const go = (path: string) => {
+    window.location.hash = path;
+  };
+
+  // Monitor auth state changes
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Sync route on hashchange
   useEffect(() => {
     const onHash = () => {
       setRoute(parseHash());
@@ -37,6 +77,7 @@ function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  // Fetch catalog on public catalog route
   useEffect(() => {
     if (route.name !== "catalog") {
       setCatalog(null);
@@ -45,11 +86,20 @@ function App() {
     let active = true;
     setLoading(true);
     (async () => {
-      const { data, error } = await supabase
+      // Query catalogs joining items
+      const query = supabase
         .from("catalogs")
-        .select("*")
-        .eq("id", route.id)
-        .maybeSingle();
+        .select("*, items(*)");
+
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(route.id);
+      if (isUuid) {
+        query.or(`id.eq.${route.id},slug.eq.${route.id}`);
+      } else {
+        query.eq("slug", route.id);
+      }
+
+      const { data, error } = await query.maybeSingle();
+
       if (!active) return;
       if (error || !data) {
         setCatalog(null);
@@ -63,42 +113,106 @@ function App() {
     };
   }, [route]);
 
-  const go = (path: string) => {
-    window.location.hash = path;
-  };
+  // Auth Routing Guards
+  useEffect(() => {
+    if (authLoading) return;
 
-  if (route.name === "home") return <Home onBuild={() => go("/buat")} />;
-  if (route.name === "builder")
+    if (!user) {
+      // If anonymous tries to access dashboard or builder, send to login
+      if (route.name === "dashboard" || route.name === "builder") {
+        go("/login");
+      }
+    } else {
+      // If authenticated tries to access login or register, send to dashboard
+      if (route.name === "login" || route.name === "register" || route.name === "home") {
+        go("/dashboard");
+      }
+    }
+  }, [user, route.name, authLoading]);
+
+  if (authLoading) return <LoadingScreen message="Memeriksa sesi..." />;
+
+  // Render Screens based on route
+  if (route.name === "home") {
+    return <Home onBuild={() => go(user ? "/buat" : "/login")} />;
+  }
+
+  if (route.name === "login") {
     return (
-      <Builder
-        onPublished={(id) => {
-          // Buka katalog dengan flag created=true agar panel QR Code muncul
-          go(`/katalog/${id}?created=true`);
-        }}
+      <Login
+        onSuccess={() => go("/dashboard")}
+        onNavigateRegister={() => go("/register")}
         onHome={() => go("/")}
-      />
-    );
-  if (route.name === "catalog") {
-    if (loading) return <LoadingScreen />;
-    if (!catalog) return <NotFound onHome={() => go("/")} />;
-    return (
-      <CatalogView
-        catalog={catalog}
-        isOwner={!!route.isCreated}
-        onHome={() => go("/")}
-        onBuild={() => go("/buat")}
       />
     );
   }
-  return <Home onBuild={() => go("/buat")} />;
+
+  if (route.name === "register") {
+    return (
+      <Register
+        onSuccess={() => go("/dashboard")}
+        onNavigateLogin={() => go("/login")}
+        onHome={() => go("/")}
+      />
+    );
+  }
+
+  if (route.name === "dashboard") {
+    if (!user) return null; // Guarded above
+    return (
+      <Dashboard
+        userEmail={user.email ?? ""}
+        onEditCatalog={(id) => go(`/buat?edit=${id}`)}
+        onViewCatalog={(slugOrId) => go(`/katalog/${slugOrId}`)}
+        onCreateNew={() => go("/buat")}
+        onLogout={async () => {
+          await supabase.auth.signOut();
+          go("/");
+        }}
+      />
+    );
+  }
+
+  if (route.name === "builder") {
+    if (!user) return null; // Guarded above
+    return (
+      <Builder
+        editId={route.editId}
+        onPublished={(id) => {
+          // Redirect to catalog page with owner flag to show QR code manager
+          go(`/katalog/${id}?created=true`);
+        }}
+        onHome={() => go("/dashboard")}
+      />
+    );
+  }
+
+  if (route.name === "catalog") {
+    if (loading) return <LoadingScreen message="Memuat katalog…" />;
+    if (!catalog) return <NotFound onHome={() => go("/")} />;
+    
+    // Check if the current user is the owner of the catalog
+    const isCatalogOwner = user && catalog.owner_id === user.id;
+
+    return (
+      <CatalogView
+        catalog={catalog}
+        isOwner={!!route.isCreated || !!isCatalogOwner}
+        onHome={() => go(user ? "/dashboard" : "/")}
+        onBuild={() => go(user ? "/buat" : "/login")}
+      />
+    );
+  }
+
+  return <Home onBuild={() => go(user ? "/buat" : "/login")} />;
 }
 
-function LoadingScreen() {
+function LoadingScreen({ message = "Memuat…" }: { message?: string }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
       <div className="flex flex-col items-center gap-3">
         <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-slate-700 animate-spin" />
-        <p className="text-slate-500 text-sm">Memuat katalog…</p>
+        <p className="text-slate-500 text-sm">{message}</p>
       </div>
     </div>
   );

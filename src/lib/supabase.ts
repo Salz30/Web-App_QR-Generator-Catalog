@@ -20,18 +20,30 @@ export const supabase = supabaseConfigured
   : (null as unknown as ReturnType<typeof createClient>);
 
 export type CatalogItem = {
+  id: string;
+  catalog_id: string;
   name: string;
   price: string;
   category: string;
   description: string;
-  photo: string;
+  photo_url: string;
+  status: "available" | "sold_out";
+  badge: "none" | "best_seller" | "new" | "promo";
+  created_at: string;
+  updated_at: string;
 };
 
 export type Catalog = {
   id: string;
+  owner_id: string | null;
   business_name: string;
   business_type: string;
-  theme: string;
-  items: CatalogItem[];
+  theme_color: string;
+  language: string;
+  slug: string | null;
+  whatsapp_number: string | null;
+  logo_url: string | null;
   created_at: string;
+  updated_at: string;
+  items?: CatalogItem[];
 };
