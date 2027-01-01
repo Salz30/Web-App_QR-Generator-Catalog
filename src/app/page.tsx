@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   QrCode,
   UtensilsCrossed,
@@ -9,28 +11,55 @@ import {
   Palette,
   Download,
   Check,
+  MessageCircle,
+  BarChart3,
 } from "lucide-react";
+import { getSessionUser } from "@/lib/auth";
+import { LegacyHashRedirect } from "@/components/LegacyHashRedirect";
 
-export function Home({ onBuild }: { onBuild: () => void }) {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  let user = null;
+  try {
+    user = await getSessionUser();
+  } catch {
+    user = null;
+  }
+
+  if (user) {
+    redirect("/dashboard");
+  }
+
   return (
     <div className="min-h-screen bg-white">
+      <LegacyHashRedirect />
+
       {/* Nav */}
       <nav className="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-slate-100">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <div className="h-9 w-9 rounded-xl bg-slate-900 text-white grid place-items-center">
               <QrCode className="h-5 w-5" />
             </div>
             <span className="font-bold text-slate-900 tracking-tight">
               QR Catalog Maker
             </span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+            >
+              Masuk
+            </Link>
+            <Link
+              href="/register"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+            >
+              Daftar Gratis
+            </Link>
           </div>
-          <button
-            onClick={onBuild}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
-          >
-            Buat Katalog
-          </button>
         </div>
       </nav>
 
@@ -42,7 +71,7 @@ export function Home({ onBuild }: { onBuild: () => void }) {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-16 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-slate-600 mb-6">
             <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-            Katalog digital + QR code untuk UMKM
+            Katalog digital + QR code untuk UMKM Indonesia
           </div>
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-slate-900 leading-[1.1]">
             Buat Katalog Digital
@@ -52,18 +81,18 @@ export function Home({ onBuild }: { onBuild: () => void }) {
             </span>
           </h1>
           <p className="mt-5 max-w-xl mx-auto text-lg text-slate-600 leading-relaxed">
-            Buat katalog produk atau menu usahamu, lengkap dengan QR code siap
-            cetak. Pelanggan tinggal scan — tanpa install, tanpa cetak ulang
-            tiap ganti harga.
+            Kelola produk atau menu usahamu, lengkap dengan QR code berlogo,
+            keranjang pesanan via WhatsApp, dan analytics kunjungan — tanpa
+            cetak ulang tiap ganti harga.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              onClick={onBuild}
+            <Link
+              href="/register"
               className="group inline-flex items-center gap-2 rounded-xl bg-slate-900 px-7 py-3.5 text-base font-semibold text-white shadow-lg shadow-slate-900/10 hover:bg-slate-800 transition-all hover:shadow-xl hover:-translate-y-0.5"
             >
-              Buat Katalog Sekarang
-              <ArrowRight className="h-4.5 w-4.5 transition-transform group-hover:translate-x-0.5" />
-            </button>
+              Mulai Gratis Sekarang
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
             <a
               href="#cara"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-7 py-3.5 text-base font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
@@ -79,6 +108,9 @@ export function Home({ onBuild }: { onBuild: () => void }) {
                 <div className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                 <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                 <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                <span className="ml-2 text-[11px] text-slate-400 font-mono">
+                  /katalog/warung-bu-rina
+                </span>
               </div>
               <div className="grid sm:grid-cols-2 gap-0">
                 <div className="p-6 text-left border-b sm:border-b-0 sm:border-r border-slate-100">
@@ -88,7 +120,7 @@ export function Home({ onBuild }: { onBuild: () => void }) {
                   <div className="mt-3 space-y-3">
                     <HeroItem name="Nasi Goreng Spesial" price="18.000" />
                     <HeroItem name="Mie Ayam Bakso" price="15.000" />
-                    <HeroItem name="Es Jeruk" price="5.000" />
+                    <HeroItem name="Es Jeruk Segar" price="5.000" />
                   </div>
                 </div>
                 <div className="p-6 flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-emerald-50/50">
@@ -96,7 +128,7 @@ export function Home({ onBuild }: { onBuild: () => void }) {
                     <QrCode className="h-20 w-20 text-slate-800" />
                   </div>
                   <p className="mt-3 text-xs text-slate-500">
-                    Scan untuk lihat katalog
+                    Scan untuk lihat katalog & pesan
                   </p>
                 </div>
               </div>
@@ -110,31 +142,31 @@ export function Home({ onBuild }: { onBuild: () => void }) {
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <div className="text-center max-w-2xl mx-auto">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Tiga langkah, langsung jadi
+              Tiga langkah, langsung siap pakai
             </h2>
             <p className="mt-3 text-slate-600">
-              Tidak perlu skill teknis. Tidak perlu akun. Hasilnya langsung bisa
-              dibagikan.
+              Daftar akun gratis sekali untuk mengelola satu atau banyak cabang
+              katalog dari dashboard.
             </p>
           </div>
           <div className="mt-12 grid md:grid-cols-3 gap-6">
             <Step
               n="1"
               icon={UtensilsCrossed}
-              title="Isi form katalog"
-              desc="Masukkan nama usaha, jenis usaha, dan daftar produk/menu. Tambah foto opsional."
+              title="Buat akun & isi katalog"
+              desc="Masukkan nama usaha, logo, nomor WhatsApp, dan daftar produk/menu lengkap dengan harga."
             />
             <Step
               n="2"
               icon={Palette}
-              title="Pilih tema & generate"
-              desc="Sesuaikan warna katalog dengan branding usahamu, lalu klik Generate."
+              title="Pilih tema & generate QR"
+              desc="Sesuaikan 5 pilihan tema warna dengan branding usahamu dan langsung dapatkan QR code berlogo."
             />
             <Step
               n="3"
               icon={Download}
-              title="Bagikan QR & link"
-              desc="Download QR code PNG atau copy link katalog untuk dibagikan ke pelanggan."
+              title="Bagikan & pantau hasil"
+              desc="Download QR PNG, terima pesanan via WhatsApp, dan pantau statistik kunjungan 7 hari terakhir."
             />
           </div>
         </div>
@@ -149,8 +181,8 @@ export function Home({ onBuild }: { onBuild: () => void }) {
                 Untuk semua jenis usaha
               </h2>
               <p className="mt-3 text-slate-600">
-                Fleksibel untuk F&B maupun non-F&B. Kategori produk bebas kamu
-                atur sendiri.
+                Fleksibel untuk F&B maupun non-F&B. Kategori, badge produk, dan
+                status stok bisa diubah kapan saja tanpa cetak ulang QR.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
@@ -186,16 +218,17 @@ export function Home({ onBuild }: { onBuild: () => void }) {
               Semua yang kamu butuh
             </h2>
             <p className="mt-3 text-slate-300">
-              Fitur lengkap untuk membuat katalog digital yang siap pakai.
+              Fitur lengkap untuk membuat, mengelola, dan mengembangkan katalog
+              digital usahamu.
             </p>
           </div>
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <Feature icon={QrCode} title="QR Code Otomatis" desc="Generate QR code PNG resolusi tinggi, siap cetak & tempel." />
-            <Feature icon={Palette} title="Pilihan Tema Warna" desc="Enam pilihan tema untuk menyesuaikan branding usahamu." />
-            <Feature icon={Smartphone} title="Preview Mode HP" desc="Lihat tampilan katalog persis seperti yang dilihat pelanggan." />
-            <Feature icon={Sparkles} title="Icon per Jenis Usaha" desc="Icon otomatis menyesuaikan jenis usaha yang dipilih." />
-            <Feature icon={UtensilsCrossed} title="Kategori Otomatis" desc="Item dikelompokkan otomatis berdasarkan kategori." />
-            <Feature icon={Download} title="Copy Link & Download" desc="Bagikan link katalog atau download QR code dalam sekali klik." />
+            <Feature icon={QrCode} title="QR Code Berlogo" desc="Generate QR code PNG resolusi tinggi dengan logo usahamu di tengah." />
+            <Feature icon={Palette} title="5 Tema Warna" desc="Warm, Fresh Green, Ocean Blue, Elegant Dark, dan Pastel Pink." />
+            <Feature icon={Smartphone} title="Preview Live HP & Tablet" desc="Lihat tampilan katalog persis seperti yang dilihat pelanggan." />
+            <Feature icon={MessageCircle} title="Keranjang WhatsApp" desc="Pelanggan pilih banyak item lalu kirim satu pesan pesanan terformat." />
+            <Feature icon={BarChart3} title="Analytics Kunjungan" desc="Pantau jumlah views dan klik pesanan WhatsApp per katalog." />
+            <Feature icon={Download} title="Multi-Katalog & Duplikat" desc="Kelola beberapa cabang dalam satu akun, duplikat katalog sekali klik." />
           </div>
         </div>
       </section>
@@ -208,16 +241,16 @@ export function Home({ onBuild }: { onBuild: () => void }) {
               Siap membuat katalog digitalmu?
             </h2>
             <p className="mt-3 text-emerald-50 max-w-lg mx-auto">
-              Gratis, tanpa perlu daftar. Katalogmu akan langsung punya link dan
-              QR code siap dibagikan.
+              Buat akun gratis dalam 30 detik. Katalogmu langsung punya link
+              bersih, preview WhatsApp otomatis, dan QR code siap cetak.
             </p>
-            <button
-              onClick={onBuild}
+            <Link
+              href="/register"
               className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-semibold text-emerald-700 shadow-lg hover:bg-emerald-50 transition-all hover:-translate-y-0.5"
             >
               Mulai Sekarang
-              <ArrowRight className="h-4.5 w-4.5" />
-            </button>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>

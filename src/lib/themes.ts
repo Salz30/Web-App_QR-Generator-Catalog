@@ -1,79 +1,130 @@
+import type { AppearanceMode, LayoutStyle } from "./types";
+
 export type Theme = {
   key: string;
   label: string;
-  // Tailwind classes for the catalog view
-  gradient: string;
-  accent: string;
-  accentText: string;
-  accentBg: string;
-  accentBgSoft: string;
-  accentBorder: string;
-  ring: string;
-  button: string;
+  hex: string;
+  isDark: boolean;
 };
 
+export const COLOR_PRESETS: Array<{ key: string; label: string; hex: string }> = [
+  { key: "fresh-green", label: "Hijau Segar", hex: "#059669" },
+  { key: "warm", label: "Cokelat Hangat", hex: "#b45309" },
+  { key: "ocean-blue", label: "Biru Samudra", hex: "#0284c7" },
+  { key: "pastel-pink", label: "Merah Muda", hex: "#e11d48" },
+  { key: "royal-purple", label: "Ungu Elegan", hex: "#7c3aed" },
+  { key: "sunny-orange", label: "Oranye Ceria", hex: "#ea580c" },
+  { key: "modern-teal", label: "Teal Modern", hex: "#0f766e" },
+  { key: "slate-pro", label: "Abu Premium", hex: "#334155" },
+];
+
 export const THEMES: Theme[] = [
+  { key: "warm", label: "Warm (Cokelat Hangat)", hex: "#b45309", isDark: false },
+  { key: "fresh-green", label: "Fresh Green (Hijau Segar)", hex: "#059669", isDark: false },
+  { key: "ocean-blue", label: "Ocean Blue (Biru Samudra)", hex: "#0284c7", isDark: false },
+  { key: "elegant-dark", label: "Elegant Dark (Gelap Premium)", hex: "#10b981", isDark: true },
+  { key: "pastel-pink", label: "Pastel Pink (Merah Muda)", hex: "#e11d48", isDark: false },
+];
+
+export const LAYOUT_OPTIONS: Array<{
+  key: LayoutStyle;
+  label: string;
+  emoji: string;
+  desc: string;
+  recommendedFor: string;
+}> = [
   {
-    key: "warm",
-    label: "Warm (Cokelat Hangat)",
-    gradient: "from-amber-50 via-white to-orange-50/50",
-    accent: "text-amber-800",
-    accentText: "text-amber-800",
-    accentBg: "bg-amber-700",
-    accentBgSoft: "bg-amber-50",
-    accentBorder: "border-amber-200",
-    ring: "ring-amber-500",
-    button: "bg-amber-750 hover:bg-amber-800 bg-amber-700",
+    key: "menu_list",
+    label: "Menu List",
+    emoji: "🍽️",
+    desc: "Daftar horizontal ringkas dengan foto kotak kecil",
+    recommendedFor: "F&B, warung, kafe",
   },
   {
-    key: "fresh-green",
-    label: "Fresh Green (Hijau Segar)",
-    gradient: "from-emerald-50 via-white to-teal-50/50",
-    accent: "text-emerald-700",
-    accentText: "text-emerald-700",
-    accentBg: "bg-emerald-600",
-    accentBgSoft: "bg-emerald-50",
-    accentBorder: "border-emerald-200",
-    ring: "ring-emerald-500",
-    button: "bg-emerald-600 hover:bg-emerald-700",
+    key: "visual_grid",
+    label: "Visual Grid",
+    emoji: "👕",
+    desc: "Grid 2 kolom menonjolkan foto produk",
+    recommendedFor: "Pakaian, mainan, retail",
   },
   {
-    key: "ocean-blue",
-    label: "Ocean Blue (Biru Samudra)",
-    gradient: "from-sky-50 via-white to-blue-50/50",
-    accent: "text-sky-700",
-    accentText: "text-sky-700",
-    accentBg: "bg-sky-600",
-    accentBgSoft: "bg-sky-50",
-    accentBorder: "border-sky-200",
-    ring: "ring-sky-500",
-    button: "bg-sky-600 hover:bg-sky-700",
+    key: "boutique",
+    label: "Boutique Showcase",
+    emoji: "💐",
+    desc: "Kartu lebar elegan dengan foto besar & rata tengah",
+    recommendedFor: "Toko bunga, buket, kado",
   },
   {
-    key: "elegant-dark",
-    label: "Elegant Dark (Gelap Premium)",
-    gradient: "from-slate-900 via-slate-950 to-slate-900",
-    accent: "text-emerald-400",
-    accentText: "text-emerald-400",
-    accentBg: "bg-slate-800",
-    accentBgSoft: "bg-slate-800/80",
-    accentBorder: "border-slate-800",
-    ring: "ring-slate-700",
-    button: "bg-emerald-600 hover:bg-emerald-500 text-white",
-  },
-  {
-    key: "pastel-pink",
-    label: "Pastel Pink (Merah Muda)",
-    gradient: "from-rose-50 via-white to-pink-50/50",
-    accent: "text-rose-600",
-    accentText: "text-rose-600",
-    accentBg: "bg-rose-500",
-    accentBgSoft: "bg-rose-50",
-    accentBorder: "border-rose-100",
-    ring: "ring-rose-400",
-    button: "bg-rose-500 hover:bg-rose-600",
+    key: "price_list",
+    label: "Price List",
+    emoji: "🛠️",
+    desc: "Baris bersih & cepat dibaca, fokus ke nama & harga",
+    recommendedFor: "Jasa, laundry, salon",
   },
 ];
 
-export const getTheme = (key: string): Theme =>
-  THEMES.find((t) => t.key === key) ?? THEMES[1]; // default to fresh-green
+export const DEFAULT_LAYOUT_BY_BUSINESS_TYPE: Record<string, LayoutStyle> = {
+  "F&B": "menu_list",
+  Pakaian: "visual_grid",
+  Mainan: "visual_grid",
+  Bunga: "boutique",
+  Jasa: "price_list",
+  Lainnya: "menu_list",
+};
+
+export function getTheme(key: string): Theme {
+  return THEMES.find((t) => t.key === key) ?? THEMES[1];
+}
+
+export function getReadableTextColor(hex: string): "#ffffff" | "#0f172a" {
+  const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#059669";
+  const r = parseInt(clean.slice(1, 3), 16);
+  const g = parseInt(clean.slice(3, 5), 16);
+  const b = parseInt(clean.slice(5, 7), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? "#0f172a" : "#ffffff";
+}
+
+export type ResolvedPalette = {
+  primary: string;
+  onPrimary: "#ffffff" | "#0f172a";
+  isDark: boolean;
+  pageBg: string;
+  cardBg: string;
+  cardBorder: string;
+  text: string;
+  mutedText: string;
+  accentText: string;
+  softBg: string;
+  qrColor: string;
+};
+
+export function resolveCatalogPalette(
+  themeKey: string,
+  customColor?: string | null,
+  appearanceMode?: AppearanceMode | null
+): ResolvedPalette {
+  const legacyTheme = getTheme(themeKey);
+  const isDark =
+    appearanceMode === "dark" ||
+    (!appearanceMode && legacyTheme.isDark);
+  const primary =
+    customColor && /^#[0-9a-fA-F]{6}$/.test(customColor)
+      ? customColor
+      : legacyTheme.hex;
+  const onPrimary = getReadableTextColor(primary);
+
+  return {
+    primary,
+    onPrimary,
+    isDark,
+    pageBg: isDark ? "#0b1120" : "#f8fafc",
+    cardBg: isDark ? "#131c31" : "#ffffff",
+    cardBorder: isDark ? "#24324d" : "#e2e8f0",
+    text: isDark ? "#f1f5f9" : "#0f172a",
+    mutedText: isDark ? "#94a3b8" : "#64748b",
+    accentText: isDark ? (onPrimary === "#0f172a" ? primary : "#e2e8f0") : primary,
+    softBg: isDark ? "#1e293b" : `${primary}16`,
+    qrColor: primary === "#ffffff" ? "#0f172a" : primary,
+  };
+}

@@ -1,42 +1,29 @@
-# QR Catalog Maker
+# QR Catalog Maker v3
 
-Web app yang membantu pelaku UMKM (F&B, retail, jasa) membuat, mengelola, dan mengembangkan katalog digital produk/menu mereka — lengkap dengan QR code branded, sistem keranjang pesanan via WhatsApp, dan analytics kunjungan.
-
+Web app **Next.js (App Router) + Neon PostgreSQL** yang membantu pelaku UMKM (F&B, retail, jasa) membuat, mengelola, dan mengembangkan katalog digital produk/menu mereka — lengkap dengan QR code berlogo, keranjang pesanan via WhatsApp, Open Graph preview otomatis, dan analytics kunjungan & klik pesanan.
 
 ---
 
 ## ✨ Fitur Utama
 
-### Core
-- Buat katalog digital dari form sederhana (nama usaha, jenis usaha, daftar item)
-- Generate QR code otomatis yang mengarah ke halaman katalog publik
-- Download QR code (PNG) & copy link katalog
+### Core & Branding
+- Katalog publik dengan URL bersih `/katalog/[slug]` + **Open Graph metadata** otomatis untuk preview di WhatsApp/Instagram
+- Kompatibilitas link QR lama (`/#/katalog/[slug]` otomatis di-redirect ke `/katalog/[slug]`)
+- **QR Code berlogo** (`qrcode.react`) dengan download PNG resolusi tinggi
+- 5 pilihan tema warna (`Warm`, `Fresh Green`, `Ocean Blue`, `Elegant Dark`, `Pastel Pink`)
+- Sticky category navigation, pencarian item, filter badge (`Best Seller`, `Promo`, `Baru`), dan shimmer loading skeleton
+- Harga promo / harga coret (`compare_at_price`)
 
-### Akun & Manajemen
-- Autentikasi (login/register) untuk pemilik usaha
-- Dashboard multi-katalog — satu akun bisa kelola beberapa katalog/cabang
-- Duplikasi katalog untuk usaha dengan menu/cabang mirip
-- Edit item kapan saja tanpa perlu generate ulang
-
-### Branding & Tampilan
-- Pilihan tema warna katalog sesuai branding usaha
-- Preview mode tampilan HP
-- Icon otomatis sesuai jenis usaha
-- QR code dengan logo usaha di tengah (tetap scannable)
-- Tampilan katalog dengan sticky category navigation, skeleton loading, dan efek hover halus
-
-### Manajemen Item
-- Toggle status ketersediaan item (Tersedia / Habis)
-- Badge produk (Best Seller, Baru, Promo)
+### Akun & Dashboard
+- Auth mandiri di Neon (`users` + `bcryptjs` + `jose` HTTP-only JWT cookie)
+- Dashboard multi-katalog dengan **single-query agregasi** (total item, views, klik WA, dan grafik kunjungan 7 hari aktual)
+- Duplikasi katalog (termasuk logo & semua item) & modal konfirmasi hapus
+- Live preview HP/Tablet di Builder & export katalog ke PDF (A4)
 
 ### Interaksi Pelanggan
-- Keranjang pesanan — pelanggan pilih beberapa item sebelum kirim satu pesan WhatsApp sekaligus
-- Tombol "Pesan via WhatsApp" per item dengan pesan otomatis terformat
-
-### Lainnya
-- Multi-bahasa (Indonesia/English) pada tampilan publik
-- Export katalog ke PDF untuk kebutuhan cetak
-- Analytics sederhana: jumlah kunjungan per katalog
+- Keranjang belanja (bottom sheet drawer) dengan input nama pembeli, catatan pesanan, dan dukungan QR per-meja (`?meja=1`)
+- Checkout terformat langsung ke WhatsApp + tracking klik pesanan ke `order_events`
+- Multi-bahasa (Indonesia / English)
 
 ---
 
@@ -44,88 +31,76 @@ Web app yang membantu pelaku UMKM (F&B, retail, jasa) membuat, mengelola, dan me
 
 | Layer | Teknologi |
 |---|---|
-| Frontend | React + Vite |
-| Styling | Tailwind CSS |
-| Database & Auth | Supabase (PostgreSQL + Auth) |
-| Storage | Supabase Storage (foto item & logo usaha) |
-| QR Code | `qr-code-styling` (mendukung logo & custom warna) |
-| Export PDF | `html2pdf.js` |
-| Chart Analytics | `recharts` |
-| Hosting | Vercel / Cloudflare |
+| Framework | Next.js 14 (App Router) + React 18 + TypeScript |
+| Styling | Tailwind CSS 3.4 + Lucide Icons |
+| Database | Neon PostgreSQL (`@neondatabase/serverless`) |
+| Auth | Mandiri (`bcryptjs` + `jose` HTTP-only cookie) |
+| Validation | `zod` |
+| QR Code | `qrcode.react` |
+| Hosting | Vercel |
 
 ---
 
-## 📁 Struktur Folder (Ringkas)
+## 🚀 Setup Lokal
+
+1. Salin `.env.example` menjadi `.env.local`:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Isi variabel environment:
+   - `DATABASE_URL` — connection string dari Neon Dashboard
+   - `AUTH_SECRET` — string acak minimal 32 karakter (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+3. Jalankan skema database di **Neon SQL Editor** menggunakan file [db/schema.sql](db/schema.sql).
+4. Install dependency & jalankan dev server:
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+---
+
+## ☁️ Deploy ke Vercel
+
+1. Di Vercel → **Project Settings → General → Build & Development Settings**, pastikan **Framework Preset** = **Next.js**.
+2. Di **Environment Variables**, hapus env Supabase lama dan tambahkan:
+   - `DATABASE_URL`
+   - `AUTH_SECRET`
+3. Push perubahan ke GitHub — Vercel akan otomatis build dan deploy.
+
+---
+
+## 📁 Struktur Folder
 
 ```
+db/
+└── schema.sql                       # Skema PostgreSQL Neon
 src/
+├── app/
+│   ├── api/
+│   │   ├── auth/                    # login, register, logout, me
+│   │   ├── catalogs/                # CRUD, duplicate, toggle item status
+│   │   └── public/catalogs/[slug]/  # public fetch, view & order-event tracking
+│   ├── buat/page.tsx                # Builder buat/edit katalog
+│   ├── dashboard/page.tsx           # Dashboard pemilik usaha
+│   ├── katalog/[slug]/page.tsx      # Halaman publik SSR + OG metadata
+│   ├── login/page.tsx
+│   ├── register/page.tsx
+│   ├── layout.tsx
+│   └── page.tsx                     # Landing page + redirect hash lama
 ├── components/
-│   ├── catalog/          # Komponen tampilan katalog publik (card item, badge, dll.)
-│   ├── cart/              # Komponen keranjang (drawer, floating button)
-│   ├── dashboard/         # Komponen dashboard pemilik usaha
-│   └── shared/            # Komponen umum (button, input, dll.)
-├── pages/
-│   ├── Home.jsx
-│   ├── Login.jsx / Register.jsx
-│   ├── Dashboard.jsx
-│   ├── CatalogEditor.jsx  # Form buat/edit katalog & item
-│   └── CatalogPublic.jsx  # Halaman publik /catalog/:slug
+│   ├── ErrorBoundary.tsx
+│   └── LegacyHashRedirect.tsx
 ├── lib/
-│   └── supabaseClient.js
-├── i18n/                  # Terjemahan label UI (ID/EN)
-└── App.jsx
+│   ├── auth.ts                      # bcryptjs + jose session cookie
+│   ├── businessTypes.ts
+│   ├── catalogQueries.ts            # SQL query helpers
+│   ├── db.ts                        # Neon client
+│   ├── format.ts
+│   ├── themes.ts
+│   ├── types.ts
+│   └── validation.ts                # Zod schemas
+└── views/
+    ├── Builder.tsx
+    ├── CatalogView.tsx
+    └── Dashboard.tsx
 ```
-
----
-
-## 🗄️ Skema Database (Supabase)
-
-```
-catalogs (id, owner_id, business_name, business_type, theme_color, language,
-          whatsapp_number, logo_url, slug, created_at, updated_at)
-
-items (id, catalog_id, name, price, category, description, photo_url,
-       status ['available' | 'sold_out'], badge ['none' | 'best_seller' | 'new' | 'promo'],
-       created_at, updated_at)
-
-catalog_views (id, catalog_id, viewed_at)
-```
-
-RLS Policy singkat:
-- `catalogs` & `items`: hanya owner yang bisa insert/update/delete; publik hanya bisa `SELECT`.
-- `catalog_views`: publik (anon) bisa `INSERT`; hanya owner katalog terkait yang bisa `SELECT`.
-
----
-
-## 🗺️ Roadmap Pengembangan
-
-| Modul | Status |
-|---|---|
-| Core Katalog Builder | ✅ Selesai |
-| Autentikasi & Multi-Katalog | ✅ Selesai |
-| Branding & Presentasi | ✅ Selesai |
-| Manajemen Item Lanjutan (stok & badge) | ✅ Selesai |
-| Duplikasi Katalog | ✅ Selesai |
-| Tombol Pesan via WhatsApp | ✅ Selesai |
-| Multi-Bahasa & Export PDF | ✅ Selesai |
-| Analytics Kunjungan | ✅ Selesai |
-| Keranjang Pesanan (Cart) | 🔄 Dalam pengembangan |
-| QR Code dengan Logo | 🔄 Dalam pengembangan |
-| Perbaikan Tampilan Katalog | 🔄 Dalam pengembangan |
-
-> Sesuaikan status di atas dengan progress terbaru kamu.
-
----
-
-## 📌 Catatan Pengembangan
-
-Proyek ini dibangun dengan pendekatan *vibe coding* — dikembangkan bertahap per modul menggunakan bantuan AI (Bolt.new / Antigravity) berdasarkan dokumen PRD. Detail prompt yang digunakan untuk tiap modul tersedia di:
-- `Prompt_Build_Side_Hustle_Matcher_Platform.md` _(jika relevan)_
-- `Prompt_Antigravity_QR_Catalog_Update.md`
-- `Prompt_Antigravity_Cart_QR_Tampilan.md`
-
----
-
-## 👤 Author
-
-Salman Azhar Latisio — Program Magang Vibe Coding
