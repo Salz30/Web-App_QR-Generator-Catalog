@@ -155,7 +155,8 @@ export function Builder({ editId }: Props) {
         );
         setLayoutManuallyPicked(true);
         setLanguage(cat.language === "en" ? "en" : "id");
-        setWhatsappNumber(cat.whatsapp_number || "");
+        const loadedWA = cat.whatsapp_number ? String(cat.whatsapp_number) : "";
+        setWhatsappNumber(loadedWA.startsWith("62") ? "0" + loadedWA.slice(2) : loadedWA);
         setSlug(cat.slug || "");
         setLogoUrl(cat.logo_url || "");
         if (cat.items && cat.items.length > 0) {
@@ -418,6 +419,7 @@ export function Builder({ editId }: Props) {
       }
       setIsDirty(false);
       router.push(`/katalog/${data.slug}?created=true`);
+      router.refresh();
     } catch {
       setError("Gagal terhubung ke server.");
       setSubmitting(false);
